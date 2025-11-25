@@ -1,10 +1,12 @@
 const express = require('express');
 const router = express.Router();
+const Job = require('../models/Job');
 const User = require('../models/User');
 
+// Get overview stats
 router.get('/overview', async (req, res) => {
   try {
-    const activeJobs = 250; // Placeholder
+    const activeJobs = await Job.countDocuments({ status: 'active' });
     const companies = await User.countDocuments({ role: 'company' });
     const students = await User.countDocuments({ role: 'student' });
 
@@ -17,34 +19,26 @@ router.get('/overview', async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Stats error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Erreur lors de la récupération des statistiques'
-    });
+    res.status(500).json({ success: false, message: error.message });
   }
 });
 
+// Get domain stats
 router.get('/domains', async (req, res) => {
   try {
-    // Placeholder data
+    const stats = await Job.aggregate([
+      { $match: { status: 'active' } },
+      { $group: { _id: '$domain', count: { $sum: 1 } } },
+      { $project: { domain: '$_id', count: 1, _id: 0 } }
+    ]);
+
     res.json({
       success: true,
-      data: [
-        { domain: 'informatique', count: 125 },
-        { domain: 'marketing', count: 45 },
-        { domain: 'finance', count: 38 },
-        { domain: 'genie', count: 42 }
-      ]
+      data: stats
     });
   } catch (error) {
-    console.error('Domain stats error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Erreur lors de la récupération des statistiques par domaine'
-    });
+    res.status(500).json({ success: false, message: error.message });
   }
 });
 
 module.exports = router;
-

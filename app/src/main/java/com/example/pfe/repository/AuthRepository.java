@@ -10,6 +10,8 @@ import com.example.pfe.models.LoginRequest;
 import com.example.pfe.models.LoginResponse;
 import com.example.pfe.models.User;
 import com.example.pfe.utils.SharedPreferencesManager;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -18,37 +20,61 @@ import retrofit2.Response;
 public class AuthRepository {
     private ApiService apiService;
     private SharedPreferencesManager prefsManager;
+    private FirebaseAuth mAuth;
     private static final String TAG = "AuthRepository";
 
     public AuthRepository(Context context) {
         apiService = RetrofitClient.getInstance().getApiService();
         prefsManager = new SharedPreferencesManager(context);
+        mAuth = FirebaseAuth.getInstance();
     }
 
     public interface LoginCallback {
         void onSuccess(User user, String token);
+
         void onError(String error);
     }
 
     public interface RegisterCallback {
         void onSuccess(User user, String token);
+
         void onError(String error);
     }
 
     public void login(String email, String password, LoginCallback callback) {
+        // 1. Login with Firebase
+        mAuth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        // Firebase login success
+                        Log.d(TAG, "Firebase login success");
+                        FirebaseUser firebaseUser = mAuth.getCurrentUser();
+
+                        // 2. Login with Backend (to get JWT and User Data)
+                        performBackendLogin(email, password, callback);
+                    } else {
+                        // Firebase login failed
+                        Log.w(TAG, "Firebase login failure", task.getException());
+                        callback.onError("Erreur Firebase: " + task.getException().getMessage());
+                    }
+                });
+    }
+
+    private void performBackendLogin(String email, String password, LoginCallback callback) {
         LoginRequest loginRequest = new LoginRequest(email, password);
         Call<ApiResponse<LoginResponse>> call = apiService.login(loginRequest);
-        
+
         call.enqueue(new Callback<ApiResponse<LoginResponse>>() {
             @Override
-            public void onResponse(Call<ApiResponse<LoginResponse>> call, Response<ApiResponse<LoginResponse>> response) {
+            public void onResponse(Call<ApiResponse<LoginResponse>> call,
+                    Response<ApiResponse<LoginResponse>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     if (response.body().getSuccess()) {
                         LoginResponse loginResponse = response.body().getData();
                         if (loginResponse != null) {
                             String token = loginResponse.getToken();
                             User user = loginResponse.getUser();
-                            
+
                             // Save token and user info
                             prefsManager.saveToken(token);
                             if (user != null) {
@@ -56,7 +82,7 @@ public class AuthRepository {
                                 prefsManager.saveUserEmail(user.getEmail());
                                 prefsManager.saveUserRole(user.getRole());
                             }
-                            
+
                             callback.onSuccess(user, token);
                         } else {
                             callback.onError("Réponse invalide du serveur");
@@ -65,39 +91,60 @@ public class AuthRepository {
                         callback.onError(response.body().getMessage());
                     }
                 } else {
-                    callback.onError("Email ou mot de passe incorrect");
+                    // If backend fails but Firebase succeeded, it means data is out of sync
+                    // For now, we report the error
+                    callback.onError("Erreur Backend: Email ou mot de passe incorrect");
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<LoginResponse>> call, Throwable t) {
                 Log.e(TAG, "Login error", t);
-                callback.onError("Erreur de connexion: " + t.getMessage());
+                callback.onError("Erreur de connexion Backend: " + t.getMessage());
             }
         });
     }
 
     public void register(User user, RegisterCallback callback) {
+        // 1. Create user in Firebase
+        mAuth.createUserWithEmailAndPassword(user.getEmail(), user.getPassword())
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        // Firebase register success
+                        Log.d(TAG, "Firebase register success");
+
+                        // 2. Create user in Backend
+                        performBackendRegister(user, callback);
+                    } else {
+                        // Firebase register failed
+                        Log.w(TAG, "Firebase register failure", task.getException());
+                        callback.onError("Erreur Firebase: " + task.getException().getMessage());
+                    }
+                });
+    }
+
+    private void performBackendRegister(User user, RegisterCallback callback) {
         Call<ApiResponse<LoginResponse>> call = apiService.register(user);
-        
+
         call.enqueue(new Callback<ApiResponse<LoginResponse>>() {
             @Override
-            public void onResponse(Call<ApiResponse<LoginResponse>> call, Response<ApiResponse<LoginResponse>> response) {
+            public void onResponse(Call<ApiResponse<LoginResponse>> call,
+                    Response<ApiResponse<LoginResponse>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     if (response.body().getSuccess()) {
                         LoginResponse registerResponse = response.body().getData();
                         if (registerResponse != null) {
                             String token = registerResponse.getToken();
                             User registeredUser = registerResponse.getUser();
-                            
-                            // Save token and user info (auto-login after registration)
+
+                            // Save token and user info
                             prefsManager.saveToken(token);
                             if (registeredUser != null) {
                                 prefsManager.saveUserId(registeredUser.getId());
                                 prefsManager.saveUserEmail(registeredUser.getEmail());
                                 prefsManager.saveUserRole(registeredUser.getRole());
                             }
-                            
+
                             callback.onSuccess(registeredUser, token);
                         } else {
                             callback.onError("Réponse invalide du serveur");
@@ -106,24 +153,24 @@ public class AuthRepository {
                         callback.onError(response.body().getMessage());
                     }
                 } else {
-                    callback.onError("Erreur lors de l'inscription");
+                    callback.onError("Erreur lors de l'inscription Backend");
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<LoginResponse>> call, Throwable t) {
                 Log.e(TAG, "Register error", t);
-                callback.onError("Erreur de connexion: " + t.getMessage());
+                callback.onError("Erreur de connexion Backend: " + t.getMessage());
             }
         });
     }
 
     public void logout() {
+        mAuth.signOut();
         prefsManager.logout();
     }
 
     public boolean isLoggedIn() {
-        return prefsManager.isLoggedIn();
+        return mAuth.getCurrentUser() != null && prefsManager.isLoggedIn();
     }
 }
-
