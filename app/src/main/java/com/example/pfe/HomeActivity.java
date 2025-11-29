@@ -24,7 +24,7 @@ public class HomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_home);
-        
+
         // Setup window insets in background thread
         View bottomNavView = findViewById(R.id.bottom_nav);
         if (bottomNavView != null) {
@@ -37,7 +37,7 @@ public class HomeActivity extends AppCompatActivity {
 
         // Setup UI components
         setupBottomNavigation();
-        
+
         // Setup cards on UI thread but optimize
         getWindow().getDecorView().post(() -> {
             setupStatisticsCards();
@@ -47,8 +47,9 @@ public class HomeActivity extends AppCompatActivity {
 
     private void setupBottomNavigation() {
         bottomNavigationView = findViewById(R.id.bottom_nav);
-        if (bottomNavigationView == null) return;
-        
+        if (bottomNavigationView == null)
+            return;
+
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
             if (itemId == R.id.nav_home) {
@@ -59,7 +60,8 @@ public class HomeActivity extends AppCompatActivity {
                 finish();
                 return true;
             } else if (itemId == R.id.nav_saved) {
-                // TODO: Implement saved screen
+                startActivity(new Intent(this, SavedJobsActivity.class));
+                finish();
                 return true;
             } else if (itemId == R.id.nav_profile) {
                 startActivity(new Intent(this, ProfileActivity.class));
@@ -80,22 +82,28 @@ public class HomeActivity extends AppCompatActivity {
             if (statOffresView != null) {
                 TextView tvOffresNumber = statOffresView.findViewById(R.id.tv_stat_number);
                 TextView tvOffresLabel = statOffresView.findViewById(R.id.tv_stat_label);
-                if (tvOffresNumber != null) tvOffresNumber.setText("250+");
-                if (tvOffresLabel != null) tvOffresLabel.setText(getString(R.string.offres_actives));
+                if (tvOffresNumber != null)
+                    tvOffresNumber.setText("250+");
+                if (tvOffresLabel != null)
+                    tvOffresLabel.setText(getString(R.string.offres_actives));
             }
 
             if (statEntreprisesView != null) {
                 TextView tvEntreprisesNumber = statEntreprisesView.findViewById(R.id.tv_stat_number);
                 TextView tvEntreprisesLabel = statEntreprisesView.findViewById(R.id.tv_stat_label);
-                if (tvEntreprisesNumber != null) tvEntreprisesNumber.setText("150+");
-                if (tvEntreprisesLabel != null) tvEntreprisesLabel.setText(getString(R.string.entreprises));
+                if (tvEntreprisesNumber != null)
+                    tvEntreprisesNumber.setText("150+");
+                if (tvEntreprisesLabel != null)
+                    tvEntreprisesLabel.setText(getString(R.string.entreprises));
             }
 
             if (statEtudiantsView != null) {
                 TextView tvEtudiantsNumber = statEtudiantsView.findViewById(R.id.tv_stat_number);
                 TextView tvEtudiantsLabel = statEtudiantsView.findViewById(R.id.tv_stat_label);
-                if (tvEtudiantsNumber != null) tvEtudiantsNumber.setText("2000+");
-                if (tvEtudiantsLabel != null) tvEtudiantsLabel.setText(getString(R.string.etudiants));
+                if (tvEtudiantsNumber != null)
+                    tvEtudiantsNumber.setText("2000+");
+                if (tvEtudiantsLabel != null)
+                    tvEtudiantsLabel.setText(getString(R.string.etudiants));
             }
         } catch (Exception e) {
             // Silently handle errors to prevent crashes
@@ -109,7 +117,7 @@ public class HomeActivity extends AppCompatActivity {
             int colorMarketing = getResources().getColor(R.color.domain_marketing, getTheme());
             int colorFinance = getResources().getColor(R.color.domain_finance, getTheme());
             int colorGenie = getResources().getColor(R.color.domain_genie, getTheme());
-            
+
             String informatique = getString(R.string.informatique);
             String marketing = getString(R.string.marketing);
             String finance = getString(R.string.finance);
@@ -121,11 +129,14 @@ public class HomeActivity extends AppCompatActivity {
                 MaterialCardView domainInfo = (MaterialCardView) domainInfoView;
                 domainInfo.setCardBackgroundColor(colorInfo);
                 LinearLayout infoLayout = domainInfo.findViewById(R.id.ll_domain_content);
-                if (infoLayout != null) infoLayout.setBackgroundColor(colorInfo);
+                if (infoLayout != null)
+                    infoLayout.setBackgroundColor(colorInfo);
                 TextView tvInfoName = domainInfo.findViewById(R.id.tv_domain_name);
                 TextView tvInfoOffers = domainInfo.findViewById(R.id.tv_domain_offers);
-                if (tvInfoName != null) tvInfoName.setText(informatique);
-                if (tvInfoOffers != null) tvInfoOffers.setText("125 " + offres);
+                if (tvInfoName != null)
+                    tvInfoName.setText(informatique);
+                if (tvInfoOffers != null)
+                    tvInfoOffers.setText("125 " + offres);
             }
 
             View domainMarketingView = findViewById(R.id.domain_marketing);
@@ -133,11 +144,14 @@ public class HomeActivity extends AppCompatActivity {
                 MaterialCardView domainMarketing = (MaterialCardView) domainMarketingView;
                 domainMarketing.setCardBackgroundColor(colorMarketing);
                 LinearLayout marketingLayout = domainMarketing.findViewById(R.id.ll_domain_content);
-                if (marketingLayout != null) marketingLayout.setBackgroundColor(colorMarketing);
+                if (marketingLayout != null)
+                    marketingLayout.setBackgroundColor(colorMarketing);
                 TextView tvMarketingName = domainMarketing.findViewById(R.id.tv_domain_name);
                 TextView tvMarketingOffers = domainMarketing.findViewById(R.id.tv_domain_offers);
-                if (tvMarketingName != null) tvMarketingName.setText(marketing);
-                if (tvMarketingOffers != null) tvMarketingOffers.setText("45 " + offres);
+                if (tvMarketingName != null)
+                    tvMarketingName.setText(marketing);
+                if (tvMarketingOffers != null)
+                    tvMarketingOffers.setText("45 " + offres);
             }
 
             View domainFinanceView = findViewById(R.id.domain_finance);
@@ -145,11 +159,14 @@ public class HomeActivity extends AppCompatActivity {
                 MaterialCardView domainFinance = (MaterialCardView) domainFinanceView;
                 domainFinance.setCardBackgroundColor(colorFinance);
                 LinearLayout financeLayout = domainFinance.findViewById(R.id.ll_domain_content);
-                if (financeLayout != null) financeLayout.setBackgroundColor(colorFinance);
+                if (financeLayout != null)
+                    financeLayout.setBackgroundColor(colorFinance);
                 TextView tvFinanceName = domainFinance.findViewById(R.id.tv_domain_name);
                 TextView tvFinanceOffers = domainFinance.findViewById(R.id.tv_domain_offers);
-                if (tvFinanceName != null) tvFinanceName.setText(finance);
-                if (tvFinanceOffers != null) tvFinanceOffers.setText("38 " + offres);
+                if (tvFinanceName != null)
+                    tvFinanceName.setText(finance);
+                if (tvFinanceOffers != null)
+                    tvFinanceOffers.setText("38 " + offres);
             }
 
             View domainGenieView = findViewById(R.id.domain_genie);
@@ -157,11 +174,14 @@ public class HomeActivity extends AppCompatActivity {
                 MaterialCardView domainGenie = (MaterialCardView) domainGenieView;
                 domainGenie.setCardBackgroundColor(colorGenie);
                 LinearLayout genieLayout = domainGenie.findViewById(R.id.ll_domain_content);
-                if (genieLayout != null) genieLayout.setBackgroundColor(colorGenie);
+                if (genieLayout != null)
+                    genieLayout.setBackgroundColor(colorGenie);
                 TextView tvGenieName = domainGenie.findViewById(R.id.tv_domain_name);
                 TextView tvGenieOffers = domainGenie.findViewById(R.id.tv_domain_offers);
-                if (tvGenieName != null) tvGenieName.setText(genie);
-                if (tvGenieOffers != null) tvGenieOffers.setText("42 " + offres);
+                if (tvGenieName != null)
+                    tvGenieName.setText(genie);
+                if (tvGenieOffers != null)
+                    tvGenieOffers.setText("42 " + offres);
             }
         } catch (Exception e) {
             // Silently handle errors to prevent crashes
@@ -169,4 +189,3 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 }
-

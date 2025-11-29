@@ -25,4 +25,5 @@
     <!-- Status Colors -->
     <color name="status_new">#E2E8F0</color>
     <color name="icon_gray">#CBD5E0</color>
+    <color name="success_green">#48BB78</color>
 </resources>

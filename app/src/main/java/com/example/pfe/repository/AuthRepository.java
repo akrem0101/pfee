@@ -55,7 +55,26 @@ public class AuthRepository {
                     } else {
                         // Firebase login failed
                         Log.w(TAG, "Firebase login failure", task.getException());
-                        callback.onError("Erreur Firebase: " + task.getException().getMessage());
+
+                        // Provide user-friendly error messages
+                        String errorMessage = "Erreur de connexion";
+                        if (task.getException() != null) {
+                            String exceptionMessage = task.getException().getMessage();
+                            if (exceptionMessage != null) {
+                                if (exceptionMessage.contains("network") ||
+                                        exceptionMessage.contains("timeout") ||
+                                        exceptionMessage.contains("connection")) {
+                                    errorMessage = "Erreur réseau: Vérifiez votre connexion Internet et réessayez";
+                                } else if (exceptionMessage.contains("password")) {
+                                    errorMessage = "Email ou mot de passe incorrect";
+                                } else if (exceptionMessage.contains("user")) {
+                                    errorMessage = "Utilisateur non trouvé";
+                                } else {
+                                    errorMessage = "Erreur Firebase: " + exceptionMessage;
+                                }
+                            }
+                        }
+                        callback.onError(errorMessage);
                     }
                 });
     }

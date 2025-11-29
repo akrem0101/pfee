@@ -2,6 +2,7 @@ package com.example.pfe;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.LinearLayout;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,6 +15,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 public class ProfileActivity extends AppCompatActivity {
 
     private BottomNavigationView bottomNavigationView;
+    private LinearLayout llMyApplications;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,6 +29,17 @@ public class ProfileActivity extends AppCompatActivity {
         });
 
         setupBottomNavigation();
+        setupClickListeners();
+    }
+
+    private void setupClickListeners() {
+        llMyApplications = findViewById(R.id.ll_my_applications);
+        if (llMyApplications != null) {
+            llMyApplications.setOnClickListener(v -> {
+                Intent intent = new Intent(ProfileActivity.this, MyApplicationsActivity.class);
+                startActivity(intent);
+            });
+        }
     }
 
     private void setupBottomNavigation() {
@@ -42,7 +55,8 @@ public class ProfileActivity extends AppCompatActivity {
                 finish();
                 return true;
             } else if (itemId == R.id.nav_saved) {
-                // TODO: Implement saved screen
+                startActivity(new Intent(this, SavedJobsActivity.class));
+                finish();
                 return true;
             } else if (itemId == R.id.nav_profile) {
                 // Already on profile
@@ -53,4 +67,3 @@ public class ProfileActivity extends AppCompatActivity {
         bottomNavigationView.setSelectedItemId(R.id.nav_profile);
     }
 }
-
